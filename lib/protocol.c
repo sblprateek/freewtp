@@ -716,9 +716,13 @@ static void capwap_packet_rxmng_complete(struct capwap_packet_rxmng* rxmngpacket
 
 	/* Read message type */
 	rxmngpacket->readerpacketallowed = sizeof(struct capwap_control_message);
-	rxmngpacket->read_ops.read_u32((capwap_message_elements_handle)rxmngpacket, &rxmngpacket->ctrlmsg.type);
+	uint32_t type;
+	uint16_t length;
+	rxmngpacket->read_ops.read_u32((capwap_message_elements_handle)rxmngpacket, &type);
+	rxmngpacket->ctrlmsg.type = type;
 	rxmngpacket->read_ops.read_u8((capwap_message_elements_handle)rxmngpacket, &rxmngpacket->ctrlmsg.seq);
-	rxmngpacket->read_ops.read_u16((capwap_message_elements_handle)rxmngpacket, &rxmngpacket->ctrlmsg.length);
+	rxmngpacket->read_ops.read_u16((capwap_message_elements_handle)rxmngpacket, &length);
+	rxmngpacket->ctrlmsg.length = length;
 	rxmngpacket->read_ops.read_u8((capwap_message_elements_handle)rxmngpacket, &rxmngpacket->ctrlmsg.flags);
 
 	/* Position of capwap body */

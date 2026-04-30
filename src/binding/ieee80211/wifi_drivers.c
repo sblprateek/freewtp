@@ -1,4 +1,5 @@
 #include "wtp.h"
+#include "dfa.h"
 #include "list.h"
 #include "hash.h"
 #include "element.h"
@@ -678,12 +679,12 @@ skip_poll:
 			wifi_wlan_disassociate_station(wlan, station, reason);
                 }
         } else if (wlan->macmode == CAPWAP_ADD_WLAN_MACMODE_SPLIT &&
-		   station->timeout_action == WIFI_STATION_TIMEOUT_ACTION_DISASSOCIATE) {
-		/*
-		 * TODO: tell the AC about the STA timeout with a WTP Event
-		 */
-	}
-
+        	   station->timeout_action == WIFI_STATION_TIMEOUT_ACTION_DISASSOCIATE) {
+        	/*
+        	 * Tell the AC about the STA timeout with a WTP Event
+        	 */
+        	wtp_send_delete_station_event(wlan->radioid, station->address);
+        }
 	switch (station->timeout_action) {
         case WIFI_STATION_TIMEOUT_ACTION_SEND_NULLFUNC:
                 station->timeout_action = WIFI_STATION_TIMEOUT_ACTION_DISASSOCIATE;

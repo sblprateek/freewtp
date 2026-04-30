@@ -28,6 +28,9 @@ void wtp_free_packet_rxmng(void);
 void wtp_free_reference_last_request(void);
 void wtp_free_reference_last_response(void);
 
+/* */
+int wtp_send_delete_station_event(uint8_t radioid, uint8_t *address);
+
 /* State machine */
 int wtp_dfa_running();
 void wtp_dfa_change_state(int state);

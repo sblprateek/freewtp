@@ -86,6 +86,26 @@ static int receive_echo_response(struct capwap_parsed_packet* packet)
 }
 
 /* */
+static int receive_wtp_event_response(struct capwap_parsed_packet* packet)
+{
+	struct capwap_resultcode_element* resultcode;
+
+	ASSERT(packet != NULL);
+
+	/* Check the success of the Request */
+	resultcode = (struct capwap_resultcode_element *)
+		capwap_get_message_element_data(packet, CAPWAP_ELEMENT_RESULTCODE);
+	if (resultcode && !CAPWAP_RESULTCODE_OK(resultcode->code)) {
+		log_printf(LOG_WARNING, "Receive WTP Event Response with error: %d", (int)resultcode->code);
+		return 1;
+	}
+
+	/* Valid packet, free request packet */
+	wtp_free_reference_last_request();
+	return 0;
+}
+
+/* */
 static void receive_reset_request(struct capwap_parsed_packet* packet)
 {
 	unsigned short binding;
@@ -267,6 +287,51 @@ static void receive_ieee80211_wlan_configuration_request(struct capwap_parsed_pa
 }
 
 /* */
+int wtp_send_delete_station_event(uint8_t radioid, uint8_t *address)
+{
+	struct capwap_header_data capwapheader;
+	struct capwap_packet_txmng* txmngpacket;
+	struct capwap_deletestation_element deletestation;
+
+	deletestation.radioid = radioid;
+	deletestation.length = MACADDRESS_EUI48_LENGTH;
+	deletestation.address = address;
+
+	/* Build packet */
+	capwap_header_init(&capwapheader, CAPWAP_RADIOID_NONE, g_wtp.binding);
+	txmngpacket = capwap_packet_txmng_create_ctrl_message(&capwapheader, CAPWAP_WTP_EVENT_REQUEST,
+							      g_wtp.localseqnumber, g_wtp.mtu);
+
+	/* Add message element */
+	capwap_packet_txmng_add_message_element(txmngpacket,
+						CAPWAP_ELEMENT_DELETESTATION,
+						&deletestation);
+
+	/* WTP Event request complete, get fragment packets */
+	wtp_free_reference_last_request();
+	capwap_packet_txmng_get_fragment_packets(txmngpacket, g_wtp.requestfragmentpacket, g_wtp.fragmentid);
+	if (g_wtp.requestfragmentpacket->count > 1)
+		g_wtp.fragmentid++;
+
+	/* Free packets manager */
+	capwap_packet_txmng_free(txmngpacket);
+
+	/* Send WTP Event request to AC */
+	if (!capwap_crypt_sendto_fragmentpacket(&g_wtp.dtls, g_wtp.requestfragmentpacket)) {
+		/* Error to send packets */
+		log_printf(LOG_DEBUG, "Warning: error to send WTP Event request packet");
+		wtp_free_reference_last_request();
+
+		return -1;
+	}
+
+	g_wtp.retransmitcount = 0;
+	wtp_dfa_start_retransmition_timer();
+
+	return 0;
+}
+
+/* */
 static void wtp_dfa_state_run_echo_timeout(EV_P_ ev_timer *w, int revents)
 {
 	log_printf(LOG_DEBUG, "Send Echo Request");
@@ -387,7 +452,7 @@ void wtp_dfa_state_run(struct capwap_parsed_packet* packet)
 		break;
 
 	case CAPWAP_WTP_EVENT_RESPONSE:
-		/* TODO */
+		receive_wtp_event_response(packet);
 		break;
 
 	case CAPWAP_DATA_TRANSFER_REQUEST:

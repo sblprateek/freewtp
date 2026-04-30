@@ -136,6 +136,7 @@ AC_COMPILE_IFELSE(
 		[
 			int check;
 			config_t config;
+			config_init(&config);
 			(void)config_lookup_int(&config, "check", &check);
 		]
 	)],
@@ -151,6 +152,7 @@ AC_COMPILE_IFELSE(
 			[
 				long check;
 				config_t config;
+				config_init(&config);
 				(void)config_lookup_int(&config, "check", &check);
 			]
 		)],

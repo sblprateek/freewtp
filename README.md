@@ -40,34 +40,44 @@ NOTE: To run WTP you must have a wireless card that has Linux driver based on th
 * automake 1.9 or newer
 * autoconf
 * libconfig-dev
-* libnl-dev
+* libnl-3-dev
+* libnl-genl-3-dev
 * libev-dev
 * libtool
-* wolfssl 3.8 or newer
+* wolfssl 5.0 or newer (configured with specific flags)
+
+On Debian/Ubuntu systems:
+```bash
+sudo apt-get install build-essential autoconf automake libtool pkg-config \
+                     libconfig-dev libnl-3-dev libnl-genl-3-dev libev-dev
+```
 
 ### Build
 
-Linux Kernel:
+#### Linux Kernel:
 
-Apply the appropriate path from kernel-patches to your kernel, enable
-CAPWAP WTP support and rebuild you kernel.
+Apply the appropriate path from `kernel-patches` to your kernel, enable
+CAPWAP WTP support and rebuild your kernel.
 
-WolfSSL:
+#### WolfSSL:
+
+FreeWTP requires WolfSSL to be built with DTLS, PSK, and "old TLS" support (for DTLS 1.0/1.2 methods).
 
     ./configure --enable-dtls --enable-ipv6 --enable-aesgcm \
                 --enable-aesccm --enable-aesni --enable-poly1305 \
-                --enable-ecc --enable-ecc25519 --enable-chacha \
+                --enable-ecc --enable-curve25519 --enable-chacha \
                 --enable-supportedcurves --enable-dh --enable-psk \
-                --disable-des3 --disable-arc4 --prefix=/usr/
+                --enable-oldtls --disable-des3 --disable-arc4 \
+                --prefix=/usr/local
     make
-    make install
+    sudo make install
 
-FreeWTP:
+#### FreeWTP:
 
     autoreconf -f -i
     ./configure --disable-ac
     make
-    make install
+    sudo make install
 
 ### Debugging / Tracing
 

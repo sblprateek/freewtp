@@ -190,11 +190,11 @@ static unsigned int capwap_crypt_psk_to_bin(char* pskkey, unsigned char** pskbin
 static int capwap_crypt_createcookie(WOLFSSL* ssl, unsigned char* buffer, int size, void* context) {
 	int length;
 	unsigned char temp[32];
-    Sha sha;
-    byte digest[SHA_DIGEST_SIZE];
+    wc_Sha sha;
+    byte digest[WC_SHA_DIGEST_SIZE];
 	struct capwap_dtls* dtls = (struct capwap_dtls*)context;
 
-	if (size != SHA_DIGEST_SIZE) {
+	if (size != WC_SHA_DIGEST_SIZE) {
 		return -1;
 	}
 
@@ -220,8 +220,8 @@ static int capwap_crypt_createcookie(WOLFSSL* ssl, unsigned char* buffer, int si
 	wc_ShaFinal(&sha, digest);
 
 	/* */
-	memcpy(buffer, digest, SHA_DIGEST_SIZE);
-	return SHA_DIGEST_SIZE;
+	memcpy(buffer, digest, WC_SHA_DIGEST_SIZE);
+	return WC_SHA_DIGEST_SIZE;
 }
 
 /* */

@@ -624,10 +624,14 @@ static int wtp_parsing_radio_section_configuration(config_setting_t* configSetti
 
 		/* Create interface */
 		for (bssid = 0; bssid < radio->radioconfig.maxbssid; bssid++) {
-			char wlanname[IFNAMSIZ];
+			char wlanname[IFNAMSIZ + 16];
 			struct wtp_radio_wlan *wlan;
 
-			sprintf(wlanname, "%s%02d.%02d", radio->wlanprefix, (int)radio->radioid, (int)bssid + 1);
+			snprintf(wlanname, sizeof(wlanname), "%s%02d.%02d", radio->wlanprefix, (int)radio->radioid, (int)bssid + 1);
+			if (strlen(wlanname) >= IFNAMSIZ) {
+				log_printf(LOG_ERR, "interface name %s too long", wlanname);
+				return 0;
+			}
 			if (wifi_iface_index(wlanname)) {
 				log_printf(LOG_ERR, "interface %s already exists", wlanname);
 				return 0;
