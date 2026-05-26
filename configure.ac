@@ -134,9 +134,11 @@ AC_COMPILE_IFELSE(
 			#include <libconfig.h>
 		],
 		[
-			int check;
+			int check = 0;
 			config_t config;
+			config_init(&config);
 			(void)config_lookup_int(&config, "check", &check);
+			config_destroy(&config);
 		]
 	)],
 	[
@@ -149,9 +151,11 @@ AC_COMPILE_IFELSE(
 				#include <libconfig.h>
 			],
 			[
-				long check;
+				long check = 0;
 				config_t config;
+				config_init(&config);
 				(void)config_lookup_int(&config, "check", &check);
+				config_destroy(&config);
 			]
 		)],
 		[

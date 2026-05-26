@@ -70,7 +70,8 @@ void wtp_create_80211_encryption_capability_element(struct capwap_packet_txmng *
 {
 	struct capwap_vendor_travelping_80211_encryption_capability_element *element;
 
-	if (!radio->devicehandle->capability->ciphers ||
+	if (!radio->devicehandle || !radio->devicehandle->capability ||
+	    !radio->devicehandle->capability->ciphers ||
 	    radio->devicehandle->capability->ciphers_count == 0)
 		return;
 

@@ -915,6 +915,8 @@ static int wtp_parsing_configuration_1_0(config_t* config) {
 			g_wtp.binding = CAPWAP_WIRELESS_BINDING_IEEE80211;
 		} else if (!strcmp(configString, "EPCGlobal")) {
 			g_wtp.binding = CAPWAP_WIRELESS_BINDING_EPCGLOBAL;
+		} else if (!strcmp(configString, "none")) {
+			g_wtp.binding = CAPWAP_WIRELESS_BINDING_NONE;
 		} else {
 			log_printf(LOG_ERR, "Invalid configuration file, unknown application.binding value");
 			return 0;
@@ -1501,13 +1503,12 @@ int main(int argc, char** argv) {
 	log_printf(LOG_INFO, "Wait for the initialization of radio interfaces");
 	wtp_wait_radio_ready();
 
-	/* Connect WTP with kernel module */
+	/* Connect WTP with kernel module (optional) */
 	if (wtp_kmod_init()) {
-		log_printf(LOG_EMERG, "Unable to connect with kernel module");
-		goto out_close_radio;
+		log_printf(LOG_WARNING, "Unable to connect with kernel module, continuing without dataplane");
+	} else {
+		log_printf(LOG_INFO, "CAPWAP WTP kernel module connected");
 	}
-
-	log_printf(LOG_INFO, "CAPWAP WTP kernel module connected");
 
 	/* */
 	log_printf(LOG_INFO, "Startup WTP");

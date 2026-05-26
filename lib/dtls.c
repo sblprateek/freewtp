@@ -234,7 +234,7 @@ int capwap_crypt_createcontext(struct capwap_dtls_context* dtlscontext, struct c
 	dtlscontext->mode = param->mode;
 
 	/* Alloc context */
-	dtlscontext->sslcontext = (void*)wolfSSL_CTX_new(((param->type == CAPWAP_DTLS_SERVER) ? wolfDTLSv1_server_method() : wolfDTLSv1_client_method()));
+	dtlscontext->sslcontext = (void*)wolfSSL_CTX_new(((param->type == CAPWAP_DTLS_SERVER) ? wolfDTLS_server_method() : wolfDTLS_client_method()));
 	if (!dtlscontext->sslcontext) {
 		log_printf(LOG_DEBUG, "Error to initialize dtls context");
 		return 0;
