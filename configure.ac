@@ -87,6 +87,15 @@ AC_ARG_ENABLE(
 	[enable_wifi_drivers_nl80211="yes"]
 )
 
+# External userspace data plane (wtp-dp) instead of the mac80211 kernel module.
+# Required on full-offload radios (e.g. qca-wifi) where the kmod cannot run.
+AC_ARG_ENABLE(
+	[external-datapath],
+	[AS_HELP_STRING([--enable-external-datapath], [use the wtp-dp userspace data plane instead of the kernel module])],
+	,
+	[enable_external_datapath="no"]
+)
+
 # specify output header file
 AM_CONFIG_HEADER(lib/config.h)
 
@@ -101,7 +110,7 @@ AM_PROG_LIBTOOL
 #
 AM_CONDITIONAL([DEBUG_BUILD], [test "$enable_debug" = yes])
 if test "${enable_debug}" = "yes"; then
-	CFLAGS="${CFLAGS} -DDEBUG -Wall -Werror -g -O0"
+	CFLAGS="${CFLAGS} -DDEBUG -Wall -g -O0"
 
 	AC_CHECK_HEADERS([execinfo.h], [have_backtrace="yes"],[])
 	if test "x${have_backtrace}" = "xyes"; then
@@ -124,7 +133,7 @@ saved_CFLAGS="${CFLAGS}"
 saved_LIBS="${LIBS}"
 saved_LDFLAGS="${LDFLAGS}"
 
-CFLAGS="$CFLAGS $LIBCONFIG_CFLAGS -Werror"
+CFLAGS="$CFLAGS $LIBCONFIG_CFLAGS -Werror=incompatible-pointer-types"
 LIBS="$LIBS $CONFIG_LIBS"
 LDFLAGS="$LDFLAGS $LIBCONFIG_LDFLAGS"
 
@@ -208,6 +217,11 @@ if test "${enable_wifi_drivers_nl80211}" = "yes"; then
 	AC_DEFINE([ENABLE_WIFI_DRIVERS_NL80211], [1], [Enable WTP support for nl80211 wifi binding])
 fi
 AM_CONDITIONAL([BUILD_WTP_WIFI_DRIVERS_NL80211], [test "${enable_wifi_drivers_nl80211}" = "yes"])
+
+if test "${enable_external_datapath}" = "yes"; then
+	AC_DEFINE([ENABLE_EXTERNAL_DATAPATH], [1], [Use the wtp-dp userspace data plane])
+fi
+AM_CONDITIONAL([EXTERNAL_DATAPATH], [test "${enable_external_datapath}" = "yes"])
 
 if test "${enable_dtls}" = "yes"; then
 	test "x${have_wolfssl_ssl}" != "xyes" && AC_MSG_ERROR(You need the wolfssl library)

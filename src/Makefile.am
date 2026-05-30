@@ -37,7 +37,6 @@ AM_CFLAGS += \
 
 wtp_SOURCES = \
 	wtp.c \
-	kmod.c \
 	element_helper.c \
 	dfa.c \
 	dfa_idle.c \
@@ -56,6 +55,13 @@ wtp_SOURCES = \
 
 if BUILD_WTP_WIFI_DRIVERS_NL80211
 wtp_SOURCES += binding/ieee80211/wifi_nl80211.c
+endif
+
+# Data-plane backend: userspace wtp-dp (external) or the mac80211 kernel module.
+if EXTERNAL_DATAPATH
+wtp_SOURCES += kmod_extdp.c
+else
+wtp_SOURCES += kmod.c
 endif
 
 wtp_LDADD = $(CONFIG_LIBS) \

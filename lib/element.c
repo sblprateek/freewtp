@@ -421,8 +421,14 @@ int capwap_validate_parsed_packet(struct capwap_parsed_packet* packet, struct ca
 		}
 
 		case CAPWAP_CONFIGURATION_STATUS_RESPONSE: {
+			/*
+			 * RFC 5415 lists Decryption Error Report Period as mandatory
+			 * here, but the Travelping AC (capwap) does not emit it in its
+			 * Configuration Status Response (it sends Timers, Idle Timeout,
+			 * WTP Fallback and AC IPv4/IPv6 List). Treat it as optional to
+			 * interoperate; all other mandatory elements are still required.
+			 */
 			if (capwap_get_message_element(packet, CAPWAP_ELEMENT_TIMERS) &&
-				capwap_get_message_element(packet, CAPWAP_ELEMENT_DECRYPTERRORREPORTPERIOD) &&
 				capwap_get_message_element(packet, CAPWAP_ELEMENT_IDLETIMEOUT) &&
 				capwap_get_message_element(packet, CAPWAP_ELEMENT_WTPFALLBACK) &&
 				(capwap_get_message_element(packet, CAPWAP_ELEMENT_ACIPV4LIST) || capwap_get_message_element(packet, CAPWAP_ELEMENT_ACIPV6LIST))) {
