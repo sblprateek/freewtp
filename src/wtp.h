@@ -42,6 +42,12 @@
 
 #define WTP_ECHO_INTERVAL						30000
 
+/* Upper bound on the control-channel echo interval when behind NAT, so the
+ * control UDP mapping is refreshed before a typical home-router idle timeout
+ * (~30s) drops it. Kept below the 25s wtp-dp data keepalive that is known to
+ * survive this network. */
+#define WTP_ECHO_INTERVAL_NAT_MAX				20000
+
 #define WTP_INIT_REMOTE_SEQUENCE				0xff
 
 #define WTP_TUNNEL_DATA_FRAME_NONE				0x00000000

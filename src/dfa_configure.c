@@ -182,6 +182,15 @@ void wtp_dfa_state_configure(struct capwap_parsed_packet* packet)
 	g_wtp.discoveryinterval = timers->discovery * 1000;
 	g_wtp.echointerval = timers->echorequest * 1000;
 
+	/* NAT keepalive: when the WTP is behind a home/CGNAT router, a 30s AC echo
+	 * interval lets the control-channel UDP mapping expire in the idle gap (the
+	 * data channel survives only because wtp-dp pings every 25s), so the AC's
+	 * Echo Response can't get back and the session tears down at ~RUN+45s.
+	 * Clamp the echo interval below a typical NAT idle timeout to keep the
+	 * control mapping fresh. The AC simply answers the extra echoes. */
+	if (g_wtp.echointerval > WTP_ECHO_INTERVAL_NAT_MAX)
+		g_wtp.echointerval = WTP_ECHO_INTERVAL_NAT_MAX;
+
 	/* Binding values */
 	if (wtp_radio_setconfiguration(packet)) {
 		log_printf(LOG_WARNING, "Receive Configure Status Response with invalid elements");
