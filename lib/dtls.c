@@ -473,7 +473,10 @@ void capwap_crypt_close(struct capwap_dtls* dtls) {
 	ASSERT(dtls != NULL);
 	ASSERT(dtls->enable != 0);
 
-	if (dtls->sslsession) {
+	/* Only send close_notify for an established session. Sending it mid-
+	 * handshake (action still HANDSHAKE) is useless and crashes some DTLS
+	 * server stacks (Travelping dtlsex function_clause in the 'cipher' state). */
+	if (dtls->sslsession && dtls->action == CAPWAP_DTLS_ACTION_DATA) {
 		wolfSSL_shutdown((WOLFSSL*)dtls->sslsession);
 	}
 }

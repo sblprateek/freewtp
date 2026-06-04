@@ -344,6 +344,12 @@ void wtp_dfa_state_run_enter()
 
 	ev_timer_again(EV_DEFAULT_UC_ &g_wtp.timerecho);
 	ev_timer_again(EV_DEFAULT_UC_ &g_wtp.timerkeepalivedead);
+	/* Self-start the keepalive tick. Normally it is armed on the first
+	 * *received* data keepalive, but with the in-kernel data plane that
+	 * receive is owned by wtpdp_km; starting it here makes the keepalive
+	 * cycle self-sustaining (the tick re-arms the dead timer / refreshes
+	 * liveness) instead of depending on the kernel->user keepalive relay. */
+	ev_timer_again(EV_DEFAULT_UC_ &g_wtp.timerkeepalive);
 }
 
 /* */

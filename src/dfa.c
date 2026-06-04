@@ -355,10 +355,20 @@ static void capwap_control_cb(EV_P_ ev_io *w, int revents)
 		}
 
 		if (r < 0) {
-			if (errno != EAGAIN) {
+			/* EAGAIN: socket drained. ECONNREFUSED/ENETUNREACH/EHOSTUNREACH:
+			 * a transient ICMP error reported on this connected UDP socket
+			 * (e.g. a CGNAT/mobile uplink whose control-channel mapping
+			 * briefly changed, or the AC momentarily not listening during the
+			 * DTLS handshake). These are NOT fatal -- drop the errored datagram
+			 * and keep the session; only a genuine echo timeout (handled by the
+			 * retransmit logic) should tear it down. */
+			if (errno != EAGAIN && errno != ECONNREFUSED &&
+			    errno != ENETUNREACH && errno != EHOSTUNREACH) {
 				log_printf(LOG_DEBUG, "capwap_control_cb I/O error %m, exiting loop");
 				ev_io_stop (EV_A_ w);
 				ev_break (EV_A_ EVBREAK_ONE);
+			} else if (errno != EAGAIN) {
+				log_printf(LOG_DEBUG, "capwap_control_cb transient error %m, ignoring");
 			}
 			break;
 		}

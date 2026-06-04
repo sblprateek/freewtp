@@ -96,6 +96,15 @@ AC_ARG_ENABLE(
 	[enable_external_datapath="no"]
 )
 
+# In-kernel data plane (wtpdp_km) driven over generic netlink. Same Local-MAC
+# CAPWAP data path as wtp-dp, but in the kernel for higher throughput.
+AC_ARG_ENABLE(
+	[kernel-datapath],
+	[AS_HELP_STRING([--enable-kernel-datapath], [use the wtpdp_km in-kernel data plane (genl) instead of wtp-dp/the mac80211 kmod])],
+	,
+	[enable_kernel_datapath="no"]
+)
+
 # specify output header file
 AM_CONFIG_HEADER(lib/config.h)
 
@@ -222,6 +231,11 @@ if test "${enable_external_datapath}" = "yes"; then
 	AC_DEFINE([ENABLE_EXTERNAL_DATAPATH], [1], [Use the wtp-dp userspace data plane])
 fi
 AM_CONDITIONAL([EXTERNAL_DATAPATH], [test "${enable_external_datapath}" = "yes"])
+
+if test "${enable_kernel_datapath}" = "yes"; then
+	AC_DEFINE([ENABLE_KERNEL_DATAPATH], [1], [Use the wtpdp_km in-kernel data plane])
+fi
+AM_CONDITIONAL([KERNEL_DATAPATH], [test "${enable_kernel_datapath}" = "yes"])
 
 if test "${enable_dtls}" = "yes"; then
 	test "x${have_wolfssl_ssl}" != "xyes" && AC_MSG_ERROR(You need the wolfssl library)

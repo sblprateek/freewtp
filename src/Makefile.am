@@ -57,11 +57,16 @@ if BUILD_WTP_WIFI_DRIVERS_NL80211
 wtp_SOURCES += binding/ieee80211/wifi_nl80211.c
 endif
 
-# Data-plane backend: userspace wtp-dp (external) or the mac80211 kernel module.
+# Data-plane backend: in-kernel wtpdp_km, userspace wtp-dp (external), or the
+# legacy mac80211 kernel module. Exactly one kmod*.c is compiled.
+if KERNEL_DATAPATH
+wtp_SOURCES += kmod_km.c
+else
 if EXTERNAL_DATAPATH
 wtp_SOURCES += kmod_extdp.c
 else
 wtp_SOURCES += kmod.c
+endif
 endif
 
 wtp_LDADD = $(CONFIG_LIBS) \

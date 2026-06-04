@@ -24,7 +24,11 @@ application: {
 
 	location = "${location}";
 
-	binding = "802.11";
+	# binding intentionally omitted => CAPWAP_WIRELESS_BINDING_NONE.
+	# This is the userspace external-datapath build: freeWTP runs control-only
+	# and must NOT drive nl80211 (qca-wifi is cfg80211-based; hostapd owns the
+	# radio). With "802.11" freeWTP would call wifi_driver_init() and fight
+	# hostapd. The data channel still comes up via wtp_start_datachannel().
 
 	tunnelmode: {
 		nativeframe = true;
